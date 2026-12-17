@@ -957,3 +957,42 @@ html[data-dsh-float][data-dsh-aqua-wallpaper][data-dsh-aqua-media='video'] body[
     opacity: 0;
   }
 }
+
+/* ---------- Split-workspace compatibility (dsh-split-workspace) -----------
+   When a split overlay is actively covering the main column (or a maximized
+   standalone app window is open), Aqua's translucent glass lets the underlying
+   stock conversation bleed through and its Electron drag region competes with
+   the split pane headers. Hide the stock mainPanel subtree while keeping its
+   layout box (visibility/opacity, not display:none) so geometry tracking in
+   dsh-split-workspace stays exact. */
+body:has([data-shell-overlay] .dsv-overlay:not(.dsv-warm):not(.dsv-leaving)) [class*="centerCol"] > [class*="mainPanel"],
+body:has([data-shell-overlay] .dsv-app-window.maximized) [class*="centerCol"] > [class*="mainPanel"] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+body:has([data-shell-overlay] .dsv-overlay:not(.dsv-warm):not(.dsv-leaving)) [class*="centerCol"] > [class*="mainPanel"] *,
+body:has([data-shell-overlay] .dsv-app-window.maximized) [class*="centerCol"] > [class*="mainPanel"] * {
+  visibility: hidden !important;
+  pointer-events: none !important;
+  -webkit-app-region: no-drag !important;
+}
+[data-dsh-aqua] .dsv-overlay:not(.dsv-warm) {
+  background: transparent !important;
+}
+
+/* ---------- KaTeX CJK fraction clipping fix ------------------------------
+   DSH's MarkdownText.module.css sets overflow-x:auto; overflow-y:hidden on
+   .katex-display (and compact blocks containing inline .katex) with zero/1px
+   vertical padding. CJK glyphs in fractions can extend a few pixels below
+   KaTeX's Latin-metric line box and get sliced flat at the bottom. Reserve
+   vertical padding inside the clipping container without changing KaTeX's
+   internal line-height. */
+.katex-display {
+  padding-top: 0.3em !important;
+  padding-bottom: 0.45em !important;
+}
+[class*="_compact"] :is(p, h1, h2, h3, h4, h5, h6, ul, ol):has(.katex) {
+  padding-top: 0.15em !important;
+  padding-bottom: 0.35em !important;
+}
